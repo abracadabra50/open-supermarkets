@@ -23,6 +23,7 @@ async function loadSession(page: Page): Promise<void> {
   await page.context().addCookies(session.cookies);
 }
 
+/** Lists Sainsbury's delivery slots and stores failure diagnostics privately. */
 export async function getSlots(headless: boolean = true): Promise<Slot[]> {
   const browser = await chromium.launch({ 
     headless,

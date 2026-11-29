@@ -278,6 +278,7 @@ export async function login(email: string, password?: string): Promise<TescoSess
   }
 }
 
+/** Persists only Tesco UK or xapi-scoped cookies for later API use. */
 export function saveSession(session: TescoSession): void {
   if (!fs.existsSync(CONFIG_DIR)) {
     fs.mkdirSync(CONFIG_DIR, { recursive: true });
@@ -317,6 +318,7 @@ export function loadSession(): TescoSession | null {
   return session;
 }
 
+/** Builds an API Cookie header from permitted Tesco UK cookie domains. */
 export function getCookieString(session: TescoSession): string {
   return session.cookies.filter(c => isTescoCookieDomain(c?.domain))
     .map(c => `${c.name}=${c.value}`).join('; ');

@@ -27,6 +27,7 @@ const COOKIE_DOMAIN = '.tesco.hu';
 // Explicit storefront/login -> xapi credential mapping; this is not a browser
 // cookie jar. Do not include other Tesco markets or arbitrary subdomains.
 const COOKIE_DOMAINS = new Set(['tesco.hu', 'www.tesco.hu', 'bevasarlas.tesco.hu', 'xapi.tesco.com']);
+/** Accepts only domains used by the Tesco Hungary storefront and API. */
 function isAllowedCookieDomain(domain: unknown): domain is string {
   return typeof domain === 'string' && COOKIE_DOMAINS.has(domain.toLowerCase().replace(/^\./, ''));
 }
@@ -155,6 +156,7 @@ export function normaliseCookieExport(raw: unknown): SessionCookie[] {
   return cookies;
 }
 
+/** Persists a Tesco Hungary session at an owner-only local path. */
 export function saveSession(session: TescoHuSession, file: string = SESSION_FILE): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(session, null, 2), { mode: 0o600 });
@@ -185,6 +187,7 @@ export function clearSession(file: string = SESSION_FILE): void {
   if (fs.existsSync(file)) fs.unlinkSync(file);
 }
 
+/** Builds an API Cookie header from permitted Tesco Hungary cookie domains. */
 export function getCookieString(session: TescoHuSession): string {
   return session.cookies.filter(c => isAllowedCookieDomain(c.domain)).map(c => `${c.name}=${c.value}`).join('; ');
 }

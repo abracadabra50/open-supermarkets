@@ -21,6 +21,7 @@ import * as path from 'path';
 import * as os from 'os';
 import { inferSessionExpiry, isTescoCookieDomain, saveSession, TescoSession } from './auth';
 
+/** Imports a browser cookie export and discards cookies outside Tesco UK scope. */
 export function importSession(filePath: string): void {
   const resolved = filePath.startsWith('~')
     ? path.join(os.homedir(), filePath.slice(1))

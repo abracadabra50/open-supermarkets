@@ -30,6 +30,7 @@ async function loadSession(page: Page): Promise<void> {
   await page.context().addCookies(session.cookies);
 }
 
+/** Lists Tesco delivery slots and stores failure diagnostics privately. */
 export async function getTescoSlots(headless: boolean = true): Promise<TescoSlot[]> {
   const browser = await chromium.launch({
     headless,

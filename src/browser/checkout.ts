@@ -32,6 +32,7 @@ async function loadSession(page: Page): Promise<void> {
  * 
  * User must complete payment manually in browser or via separate flow
  */
+/** Previews or continues checkout while storing diagnostic captures privately. */
 export async function checkout(dryRun: boolean = true): Promise<CheckoutResult> {
   const browser = await chromium.launch({ 
     headless: false, // Always show browser for checkout - transparency

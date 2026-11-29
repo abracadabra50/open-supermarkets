@@ -253,6 +253,7 @@ export class OcadoProvider implements GroceryProvider {
 
   // ---------------------------------------------------------------- auth --
 
+  /** Loads only Ocado-scoped cookies from the local session file. */
   private loadSession(): void {
     try {
       if (!fs.existsSync(SESSION_FILE)) return;
@@ -265,12 +266,14 @@ export class OcadoProvider implements GroceryProvider {
     }
   }
 
+  /** Persists only cookies that belong to the Ocado storefront. */
   static saveSession(cookies: any[]): void {
     if (!fs.existsSync(SESSION_DIR)) fs.mkdirSync(SESSION_DIR, { recursive: true });
     const session: OcadoSession = { cookies: scopedCookies(cookies), savedAt: new Date().toISOString() };
     fs.writeFileSync(SESSION_FILE, JSON.stringify(session, null, 2), { mode: 0o600 });
   }
 
+  /** Signs in through the browser and keeps only scoped cookies afterwards. */
   async login(email: string, password: string): Promise<void> {
     // Playwright login against https://www.ocado.com/login.
     // If this proves brittle (Ocado tweaks their SPA), use
@@ -324,6 +327,7 @@ export class OcadoProvider implements GroceryProvider {
     }
   }
 
+  /** Removes local Ocado credentials from disk and memory. */
   async logout(): Promise<void> {
     if (fs.existsSync(SESSION_FILE)) fs.unlinkSync(SESSION_FILE);
     this.cookies = [];
@@ -712,6 +716,7 @@ export class OcadoProvider implements GroceryProvider {
  *
  * Usage: groc --provider ocado import-session --file ~/Downloads/ocado-cookies.json
  */
+/** Imports a browser cookie export after checking every cookie's scope. */
 export function importSession(filePath: string): void {
   const resolved = filePath.startsWith('~')
     ? path.join(os.homedir(), filePath.slice(1))
