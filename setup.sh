@@ -161,7 +161,8 @@ cat > "$CONFIG_TEMP" << EOF
 }
 EOF
 
-mv -f -- "$CONFIG_TEMP" "$CONFIG_FILE"
+# Rename to the exact path without following a destination symlink.
+node -e 'require("node:fs").renameSync(process.argv[1], process.argv[2])' -- "$CONFIG_TEMP" "$CONFIG_FILE"
 trap - EXIT HUP INT TERM
 
 echo "✅ Configuration saved to $CONFIG_FILE"

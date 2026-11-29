@@ -56,10 +56,31 @@ test('setup replaces a config symlink without writing credentials to its target'
   }
 });
 
+test('setup replaces a symlink to a directory without writing inside it', (t) => {
+  const f = fixture(t);
+  const target = path.join(f.home, 'target');
+  fs.mkdirSync(target);
+  fs.symlinkSync(target, f.config, 'dir');
+  const result = f.run();
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(fs.lstatSync(f.config).isFile());
+  assert.equal(JSON.parse(fs.readFileSync(f.config, 'utf8')).password, 'synthetic-password');
+  assert.deepEqual(fs.readdirSync(target), []);
+  assert.deepEqual(fs.readdirSync(f.home).sort(), ['.uk-grocery-config.json', 'bin', 'target']);
+});
+
+test('setup rejects a real config directory and cleans up the temporary file', (t) => {
+  const f = fixture(t);
+  fs.mkdirSync(f.config);
+  assert.notEqual(f.run().status, 0);
+  assert.deepEqual(fs.readdirSync(f.config), []);
+  assert.deepEqual(fs.readdirSync(f.home).sort(), ['.uk-grocery-config.json', 'bin']);
+});
+
 test('failed replacement preserves the old config and removes temporary credentials', (t) => {
   const f = fixture(t);
   fs.writeFileSync(f.config, 'old config');
-  fs.writeFileSync(path.join(f.bin, 'mv'), '#!/bin/sh\nexit 1\n', { mode: 0o700 });
+  fs.writeFileSync(path.join(f.bin, 'node'), '#!/bin/sh\nexit 1\n', { mode: 0o700 });
   const result = f.run(true);
   assert.notEqual(result.status, 0);
   assert.equal(fs.readFileSync(f.config, 'utf8'), 'old config');

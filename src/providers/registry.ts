@@ -319,7 +319,7 @@ export function loginHint(id: string): string {
     return `Import a browser session: \`supermarket --provider ${id} import-session --help\`.`;
   }
   if (m.extras?.includes('login')) {
-    return `Log in locally with \`supermarket --provider ${id} login\`. MCP does not accept account credentials.`;
+    return `Set SUPERMARKET_EMAIL and SUPERMARKET_PASSWORD in your local environment, then log in with \`supermarket --provider ${id} login\`. MCP does not accept account credentials; keep the password out of process arguments.`;
   }
   return 'Set its credentials in the environment; see `supermarket providers`.';
 }

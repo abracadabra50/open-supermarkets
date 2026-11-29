@@ -400,7 +400,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     // ── grocery_login ──
     if (name === 'grocery_login') {
       return textResult(
-        `For security, MCP does not accept account credentials. Run \`supermarket --provider ${providerName} login\` locally, then use \`grocery_status\` to confirm the saved session.`
+        `For security, MCP does not accept account credentials. Set SUPERMARKET_EMAIL and SUPERMARKET_PASSWORD in your local environment. Keep the password out of process arguments. Run \`supermarket --provider ${providerName} login\` locally, then use \`grocery_status\` to confirm the saved session.`
       );
     }
 

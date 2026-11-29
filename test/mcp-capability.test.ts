@@ -68,6 +68,8 @@ async function main() {
     const login = await client.callTool({ name: 'grocery_login', arguments: { provider: 'sainsburys' } });
     assert.notEqual(login.isError, true, JSON.stringify(login.content));
     assert.match(JSON.stringify(login.content), /does not accept account credentials/);
+    assert.match(JSON.stringify(login.content), /SUPERMARKET_EMAIL and SUPERMARKET_PASSWORD.*supermarket --provider sainsburys login/);
+    assert.match(JSON.stringify(login.content), /Keep the password out of process arguments/);
     for (const name of ['grocery_login', 'grocery_favourites', 'grocery_favourites_search',
       'grocery_categories', 'grocery_browse', 'grocery_basket_view', 'grocery_basket_add',
       'grocery_basket_remove', 'grocery_basket_update', 'grocery_basket_clear', 'grocery_slots',
