@@ -87,12 +87,20 @@ async function main() {
 
   await check('treats script and style contents as raw text', () => {
     const html = `${fixture('ahorramas-products.html')}
-      <script type="application/ld+json">{"@type":"Product","sku":"raw-text","name":"Marker <!-- stays text","offers":{"price":"1.25","availability":"InStock"}}</script>
-      <style>.example::before { content: "<!--"; }</style>
+      <script type="application/ld+json">{"@type":"Product","sku":"raw-text","name":"İ <!-- </scripture> stays text","offers":{"price":"1.25","availability":"InStock"}}</ScRiPt >
+      <style>.example::before { content: "<!--"; }</StYlE>
       <div class="product" data-pid="raw-text"></div>`;
     const products = parseSearchPage(html);
     assert.strictEqual(products.length, 4);
-    assert.strictEqual(products[3].name, 'Marker <!-- stays text');
+    assert.strictEqual(products[3].name, 'İ <!-- </scripture> stays text');
+  });
+
+  await check('requires raw text blocks to close even on a no-results page', () => {
+    const noResults = fixture('ahorramas-no-results.html');
+    for (const tag of ['script', 'style']) {
+      assert.deepStrictEqual(parseSearchPage(`${noResults}<${tag}></${tag}>`), []);
+      assert.throws(() => parseSearchPage(`${noResults}<${tag}>`), /unterminated HTML/);
+    }
   });
 
   await check('bounds malformed-token processing in both exported parsers', () => {
