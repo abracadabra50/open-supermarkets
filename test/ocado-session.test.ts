@@ -18,14 +18,20 @@ async function main() {
       cookie('missing', { domain: undefined }), cookie('parent', { domain: '.com' }),
       cookie('expired', { expires: 1 }), cookie('api', { path: '/api' }),
       cookie('rootHost', { domain: 'ocado.com', hostOnly: true }),
-      cookie('injected', { value: 'ok; stolen=secret' }), null,
+      cookie('quoted', { value: '"synthetic="' }),
+      cookie('injected', { value: 'ok; stolen=secret' }),
+      cookie('quotedDelimiter', { value: '"synthetic;value"' }),
+      cookie('quotedBackslash', { value: '"synthetic\\value"' }),
+      cookie('quotedControl', { value: '"synthetic\nvalue"' }),
+      cookie('unmatchedQuote', { value: '"synthetic' }), null,
     ];
     const input = path.join(home, 'export.json');
     fs.writeFileSync(input, JSON.stringify({ cookies }));
     importSession(input);
     const sessionFile = path.join(home, '.ocado/session.json');
     const saved = JSON.parse(fs.readFileSync(sessionFile, 'utf8'));
-    assert.deepEqual(saved.cookies.map((c: any) => c.name), ['session', 'host', 'expired', 'api', 'rootHost']);
+    assert.deepEqual(saved.cookies.map((c: any) => c.name), ['session', 'host', 'expired', 'api', 'rootHost', 'quoted']);
+    assert.equal(saved.cookies.find((c: any) => c.name === 'quoted').value, '"synthetic="');
 
     // Simulate a session saved by an older version: loading must also filter it.
     fs.writeFileSync(sessionFile, JSON.stringify({ cookies }));
@@ -37,25 +43,25 @@ async function main() {
       return { data: {}, status: 200, statusText: 'OK', headers: {}, config };
     };
     await client.get('/api/cart');
-    assert.equal(sent.pop(), 'api=synthetic; session=synthetic; host=synthetic');
+    assert.equal(sent.pop(), 'api=synthetic; session=synthetic; host=synthetic; quoted="synthetic="');
     await client.get('/apix');
-    assert.equal(sent.pop(), 'session=synthetic; host=synthetic');
+    assert.equal(sent.pop(), 'session=synthetic; host=synthetic; quoted="synthetic="');
     await assert.rejects(client.get('https://example.com/'), /outside the Ocado/);
     await assert.rejects(client.get('http://www.ocado.com/'), /outside the Ocado/);
 
     const redirect = client.defaults.beforeRedirect;
     const options = { protocol: 'https:', hostname: 'www.ocado.com', path: '/api/cart', headers: {} as any };
     redirect(options);
-    assert.equal(options.headers.Cookie, 'api=synthetic; session=synthetic; host=synthetic');
+    assert.equal(options.headers.Cookie, 'api=synthetic; session=synthetic; host=synthetic; quoted="synthetic="');
     options.path = '/search';
     redirect(options);
-    assert.equal(options.headers.Cookie, 'session=synthetic; host=synthetic');
+    assert.equal(options.headers.Cookie, 'session=synthetic; host=synthetic; quoted="synthetic="');
     assert.throws(() => redirect({ ...options, hostname: 'evil.www.ocado.com' }), /outside the Ocado/);
     assert.throws(() => redirect({ ...options, protocol: 'http:' }), /outside the Ocado/);
 
     (provider as any).cookies.push(cookie('short', { expires: Date.now() / 1000 - 1 }));
     await client.get('/');
-    assert.equal(sent.pop(), 'session=synthetic; host=synthetic');
+    assert.equal(sent.pop(), 'session=synthetic; host=synthetic; quoted="synthetic="');
     await provider.logout();
     await client.get('/api/cart');
     assert.equal(sent.pop(), '');

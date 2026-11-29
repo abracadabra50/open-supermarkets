@@ -93,7 +93,8 @@ function scopedCookies(cookies: any[]): any[] {
   return cookies.filter(c => c && typeof c.domain === 'string' &&
     ['ocado.com', '.ocado.com', 'www.ocado.com', '.www.ocado.com'].includes(c.domain.toLowerCase()) &&
     typeof c.name === 'string' && /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/.test(c.name) &&
-    typeof c.value === 'string' && /^[\x21\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$/.test(c.value) &&
+    // Match the same optional double quote at both ends, outside the cookie octets.
+    typeof c.value === 'string' && /^("?)[\x21\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\1$/.test(c.value) &&
     typeof c.path === 'string' && c.path.startsWith('/') &&
     (c.expires === undefined || (typeof c.expires === 'number' && Number.isFinite(c.expires))));
 }
