@@ -3,9 +3,10 @@
 // Tiny wrapper for the local groc HTTP API.
 // API server expected at: http://127.0.0.1:7876
 
-const API = 'http://127.0.0.1:7876';
+const API = process.env.SUPERMARKET_API_URL || 'http://127.0.0.1:7876';
 const [cmd, ...args] = process.argv.slice(2);
 
+/** Sends one authenticated request to the local grocery API. */
 async function call(path, params = {}, method = 'GET') {
   const url = new URL(path, API);
   for (const [key, value] of Object.entries(params)) {
@@ -27,38 +28,40 @@ async function call(path, params = {}, method = 'GET') {
   console.log(body);
 }
 
-switch (cmd) {
-  case 'search':
-    await call('/search', { q: args.join(' ') });
-    break;
+/** Dispatches the command-line wrapper operation. */
+async function main() {
+  switch (cmd) {
+    case 'search':
+      await call('/search', { q: args.join(' ') });
+      break;
 
-  case 'fav-search':
-    await call('/fav-search', { q: args.join(' ') });
-    break;
+    case 'fav-search':
+      await call('/fav-search', { q: args.join(' ') });
+      break;
 
-  case 'favourites':
-  case 'favorites':
-    await call('/favourites');
-    break;
+    case 'favourites':
+    case 'favorites':
+      await call('/favourites');
+      break;
 
-  case 'basket':
-    await call('/basket');
-    break;
+    case 'basket':
+      await call('/basket');
+      break;
 
-  case 'add':
-    await call('/add', { id: args[0], qty: args[1] || 1 }, 'POST');
-    break;
+    case 'add':
+      await call('/add', { id: args[0], qty: args[1] || 1 }, 'POST');
+      break;
 
-  case 'remove':
-    await call('/remove', { id: args[0] }, 'POST');
-    break;
+    case 'remove':
+      await call('/remove', { id: args[0] }, 'POST');
+      break;
 
-  case 'update':
-    await call('/update', { id: args[0], qty: args[1] }, 'POST');
-    break;
+    case 'update':
+      await call('/update', { id: args[0], qty: args[1] }, 'POST');
+      break;
 
-  default:
-    console.error(`Usage:
+    default:
+      console.error(`Usage:
   node skills/api/wrapper.js search "milk"
   node skills/api/wrapper.js fav-search "milk"
   node skills/api/wrapper.js favourites
@@ -67,5 +70,11 @@ switch (cmd) {
   node skills/api/wrapper.js remove <item-id>
   node skills/api/wrapper.js update <item-id> <qty>
 `);
-    process.exit(1);
+      process.exitCode = 1;
+  }
 }
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});

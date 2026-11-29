@@ -8,10 +8,11 @@ allowed-tools: Bash(node:skills/api/wrapper.js:*)
 
 Use this skill when the user asks about Sainsbury's groceries, favourites, searching products, adding/updating/removing basket items, or viewing the basket.
 
-The local API must already be running on port `7876`:
+The local API must already be running on port `7876`. Generate a private token once and keep it exported in the shell that starts the API and runs the wrapper:
 
 ```bash
-GROC_API_PORT=7876 SUPERMARKET_API_TOKEN="your-private-token" npm run api
+export SUPERMARKET_API_TOKEN="$(openssl rand -hex 32)"
+GROC_API_PORT=7876 npm run api
 ```
 
 ## Commands
@@ -19,21 +20,21 @@ GROC_API_PORT=7876 SUPERMARKET_API_TOKEN="your-private-token" npm run api
 Run from the repo root:
 
 ```bash
-node skills/api/wrapper.js fav-search "milk"
-node skills/api/wrapper.js search "milk"
-node skills/api/wrapper.js favourites
-node skills/api/wrapper.js basket
-node skills/api/wrapper.js add <product-id> [qty]
-node skills/api/wrapper.js remove <item-id>
-node skills/api/wrapper.js update <item-id> <qty>
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js fav-search "milk"
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js search "milk"
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js favourites
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js basket
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js add <product-id> [qty]
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js remove <item-id>
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js update <item-id> <qty>
 ```
 
 All commands return JSON from the local API.
 
-Basket changes require the same token in the wrapper environment:
+Basket changes require the same token in the wrapper environment. Read commands send it too, so this remains correct if the API protects every route:
 
 ```bash
-SUPERMARKET_API_TOKEN="your-private-token" node skills/api/wrapper.js add <product-id> [qty]
+SUPERMARKET_API_TOKEN="$SUPERMARKET_API_TOKEN" node skills/api/wrapper.js add <product-id> [qty]
 ```
 
 ## Add-to-basket workflow

@@ -186,6 +186,10 @@ For remote access, configure a TLS reverse proxy on the same host:
 3. Expose only the proxy's HTTPS listener. Disable public plaintext HTTP access to the API, including redirects that would receive credentials before redirecting.
 4. Remote clients must use `https://` and send `Authorization: Bearer <token>`, with certificate verification enabled.
 
+### Docker
+
+The supplied image deliberately keeps the API on loopback. Publishing `7876` with `-p 7876:7876` alone therefore does not expose a usable service. Where Docker host networking is supported (normally Linux), run the container with host networking so the API remains private to that host. For remote access, run a TLS reverse proxy in the API's network namespace and expose only the proxy's HTTPS listener. Do not change `GROC_API_HOST` to `0.0.0.0`; supply a strong `SUPERMARKET_API_TOKEN` to the API and its clients instead.
+
 The proxy encrypts the remote connection; the token controls API access. A token alone does not protect plaintext traffic.
 
 <!-- /coderabbit-ai-generated:v1 -->
