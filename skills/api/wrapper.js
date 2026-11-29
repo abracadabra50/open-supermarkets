@@ -25,6 +25,7 @@ async function call(path, params = {}, method = 'GET') {
   const token = process.env.SUPERMARKET_API_TOKEN || process.env.GROC_API_TOKEN;
   const res = await fetch(url, {
     method,
+    redirect: 'error',
     headers: token ? { authorization: `Bearer ${token}` } : {},
   });
   const body = await res.text();

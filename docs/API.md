@@ -166,7 +166,7 @@ supermarket-api
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:7c3445ba708b5699ed9af62438bdbd058609dd86019716b0a27eaf73b440937b -->
+<!-- coderabbit-ai-generated-section:v1:3e66c5a9d185c474d711a1422be7738735354fe1047b0025452cbeaf9f83b362 -->
 
 The HTTP server binds only to loopback. For remote access, use the TLS reverse proxy described below. When `SUPERMARKET_API_TOKEN` is configured, all routes require `Authorization: Bearer <token>`. Use a randomly generated, private token (for example, generate one with `openssl rand -hex 32`). The legacy `GROC_API_TOKEN` setting is also supported.
 
@@ -188,7 +188,25 @@ For remote access, configure a TLS reverse proxy on the same host:
 
 ### Docker
 
-The supplied image deliberately keeps the API on loopback. Publishing `7876` with `-p 7876:7876` alone therefore does not expose a usable service. Where Docker host networking is supported (normally Linux), run the container with host networking so the API remains private to that host. For remote access, run a TLS reverse proxy in the API's network namespace and expose only the proxy's HTTPS listener. Do not change `GROC_API_HOST` to `0.0.0.0`; supply a strong `SUPERMARKET_API_TOKEN` to the API and its clients instead.
+The image sets `GROC_API_HOST=127.0.0.1`. With Docker’s default bridge network, publishing `7876` with `-p 7876:7876` cannot reach the API on the container’s loopback interface.
+
+For local access on a Linux host with Docker host networking, run these commands from the repository root. The API listens on the host’s loopback interface; no port mapping is needed.
+
+```bash
+docker build -t open-supermarkets-api .
+export SUPERMARKET_API_TOKEN="$(openssl rand -hex 32)"
+docker run --rm -d --name open-supermarkets-api --network host \
+  -e SUPERMARKET_API_TOKEN open-supermarkets-api
+
+# Expect HTTP 200 once the API starts.
+curl --fail --retry 5 --retry-connrefused \
+  --header "Authorization: Bearer $SUPERMARKET_API_TOKEN" \
+  http://127.0.0.1:7876/health
+
+docker stop open-supermarkets-api
+```
+
+For remote access, place a TLS reverse proxy in the same network namespace as the API, following the proxy settings above. With host networking, the proxy can run directly on the Docker host. With an isolated container network, the API and proxy must share loopback; simply joining the same Docker bridge network does not share loopback. Expose only the proxy’s HTTPS listener and keep the API bound to loopback.
 
 The proxy encrypts the remote connection; the token controls API access. A token alone does not protect plaintext traffic.
 
