@@ -49,3 +49,14 @@ test('API wrapper sends the configured token for reads and mutations', async (t)
     { method: 'POST', url: '/add?id=product-1&qty=2', authorization: 'Bearer synthetic-wrapper-token' },
   ]);
 });
+
+test('API wrapper rejects a cleartext remote endpoint before sending its token', async () => {
+  const result = await runWrapper(['search', 'milk'], {
+    ...process.env,
+    SUPERMARKET_API_URL: 'http://example.invalid:7876',
+    SUPERMARKET_API_TOKEN: 'synthetic-wrapper-token',
+  });
+
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /must use HTTPS unless it is a loopback address/);
+});

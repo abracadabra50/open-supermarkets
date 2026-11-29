@@ -6,9 +6,18 @@
 const API = process.env.SUPERMARKET_API_URL || 'http://127.0.0.1:7876';
 const [cmd, ...args] = process.argv.slice(2);
 
+/** Rejects cleartext remote API endpoints before a bearer token can be sent. */
+function safeApiUrl() {
+  const url = new URL(API);
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  const isLoopback = ['127.0.0.1', 'localhost', '::1'].includes(host);
+  if (url.protocol === 'https:' || (url.protocol === 'http:' && isLoopback)) return url;
+  throw new Error('The grocery API must use HTTPS unless it is a loopback address');
+}
+
 /** Sends one authenticated request to the local grocery API. */
 async function call(path, params = {}, method = 'GET') {
-  const url = new URL(path, API);
+  const url = new URL(path, safeApiUrl());
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== '') url.searchParams.set(key, String(value));
   }
