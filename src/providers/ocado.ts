@@ -169,6 +169,24 @@ export function shelfLifeDays(raw?: { quantity?: unknown; unit?: unknown } | nul
 }
 
 /**
+ * A product's image address from an entity's `image` field.
+ *
+ * Live entities carry `image` as an object whose `src` is already a complete
+ * address (`{ src, description, imageId, fopSrcset, bopSrcset }`). Older captures
+ * and tests carry a site-relative path string. Anything else yields no address
+ * rather than a mangled one: interpolating the object used to produce the
+ * literal `https://www.ocado.com[object Object]`.
+ */
+function imageUrl(image: unknown): string | undefined {
+  if (typeof image === 'string') return image ? `${BASE_URL}${image}` : undefined;
+  if (image && typeof image === 'object' && !Array.isArray(image)) {
+    const src = (image as { src?: unknown }).src;
+    if (typeof src === 'string' && src) return src;
+  }
+  return undefined;
+}
+
+/**
  * Map one `productEntities` entry onto the shared `Product` shape.
  *
  * Exported as a standalone function — the same shape `tesco-hu` uses — so the
@@ -188,7 +206,7 @@ export function normaliseEntity(e: any, provider: string = 'ocado'): Product {
       ? { measure: e?.size?.value ?? '', price: unit }
       : undefined,
     in_stock: toStock(e.available),
-    image_url: e?.image ? `${BASE_URL}${e.image}` : undefined,
+    image_url: imageUrl(e?.image),
     provider,
     rating,
     review_count: e?.ratingSummary?.count ?? undefined,
