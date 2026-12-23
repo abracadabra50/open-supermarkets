@@ -182,6 +182,15 @@ async function main() {
       assert.deepEqual(loads, []);
     });
 
+    await check('a missing stores capability is reported before a missing login', async () => {
+      // Logging in would not help: these providers cannot serve a store id at all.
+      for (const p of PROVIDERS.filter((m) => m.searchNeedsSession && !m.capabilities.includes('stores'))) {
+        const r = await call('grocery_search', { provider: p.id, query: 'milk', store_id: 'S1' });
+        assert.equal(r.isError, true, p.id);
+        assert.match(r.text, /does not support \\"stores\\"/, `${p.id}: ${r.text}`);
+      }
+    });
+
     await check('invalid store input is refused before provider code loads', async () => {
       loads.length = 0;
       const blank = await call('grocery_search', { provider: SCOPED, query: 'milk', store_id: '  ' });

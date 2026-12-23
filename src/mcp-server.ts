@@ -423,9 +423,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     if (route) {
       try {
         storeId = route.storeScoped ? parseStoreId(args.store_id) : undefined;
-        for (const need of searchNeeds(route.need, storeId)) {
-          checkAccess(target, need, { session: true });
-        }
+        // Every capability before any login: signing in cannot add a missing one.
+        const needs = searchNeeds(route.need, storeId);
+        for (const need of needs) checkAccess(target, need);
+        for (const need of needs) checkAccess(target, need, { session: true });
       } catch (err) {
         if (isAccessError(err) || err instanceof StoreInputError) {
           return textResult((err as Error).message, true);
