@@ -644,6 +644,11 @@ export class OcadoProvider implements GroceryProvider {
   // Ocado retired GraphQL completedOrders. List + detail are both REST v6.
   async getOrders(): Promise<Order[]> {
     const res = await this.client.get('/api/order/v6/orders');
+    // An unknown shape must not read as "no orders": that is how the GraphQL
+    // removal went unnoticed.
+    if (!Array.isArray(res.data?.result) && !res.data?.entities?.order) {
+      throw new Error('Ocado returned an unrecognised order history response. Its orders API may have changed.');
+    }
     const entities = res.data?.entities?.order ?? {};
     const ids: string[] = Array.isArray(res.data?.result)
       ? res.data.result.map((id: any) => String(id))
@@ -657,7 +662,7 @@ export class OcadoProvider implements GroceryProvider {
       let total =
         num(node?.orderTotals?.totalPrice?.amount) ??
         num(node?.orderTotals?.finalPrice?.amount) ??
-        0;
+        null;
       try {
         const detail = await this.client.get(`/api/order/v6/orders/${orderId}`);
         const order = detail.data?.entities?.order?.[orderId];
@@ -673,8 +678,8 @@ export class OcadoProvider implements GroceryProvider {
             product_uid: p.productId,
             name: p.name,
             quantity: p.quantity ?? 0,
-            unit_price: num(p?.prices?.pricePerItem?.amount) ?? num(p?.prices?.offered?.amount) ?? 0,
-            total_price: num(p?.prices?.offered?.amount) ?? num(p?.prices?.retail?.amount) ?? 0,
+            unit_price: num(p?.prices?.pricePerItem?.amount) ?? null,
+            total_price: num(p?.prices?.offered?.amount) ?? num(p?.prices?.retail?.amount) ?? null,
           }));
         }
       } catch { /* detail fetch best-effort */ }

@@ -106,7 +106,8 @@ export interface DeliverySlot {
 export interface Order {
   order_id: string;
   status: string;
-  total: number;
+  /** null when the retailer gave no reliable total. */
+  total: number | null;
   delivery_slot?: DeliverySlot;
   items: BasketItem[];
 }
