@@ -2,7 +2,7 @@
 
 Open Supermarkets gives agents one grocery interface across multiple retailers and countries instead of requiring retailer-specific integrations in every agent.
 
-Current `main` covers 12 provider integrations across the UK, Ireland, the Netherlands, Belgium, Spain, Hungary, the US and Canada.
+Current `main` covers 13 provider integrations across the UK, Ireland, the Netherlands, Belgium, Spain, Hungary, Switzerland, the US and Canada.
 
 ## What agents should use it for
 
