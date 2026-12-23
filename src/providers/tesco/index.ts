@@ -139,7 +139,9 @@ export class TescoProvider implements GroceryProvider {
     this.api.setAuthCookies(cookieString);
   }
 
+  /** Clears the current API client's credentials before removing the saved session. */
   async logout(): Promise<void> {
+    this.api.setAuthCookies('');
     clearSession();
   }
 
