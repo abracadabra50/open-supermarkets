@@ -1,7 +1,8 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AhorramasProvider, parseSearchPage, parseUnitPrice } from '../src/providers/ahorramas';
+import { spawnSync } from 'node:child_process';
+import { AhorramasProvider, AHORRAMAS_MAX_HTML_BYTES, parseProductTile, parseSearchPage, parseUnitPrice } from '../src/providers/ahorramas';
 
 const fixture = (name: string) =>
   fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8');
@@ -55,6 +56,24 @@ async function main() {
     assert.strictEqual(parseUnitPrice('2,50€'), undefined);
   });
 
+  await check('bounds untrusted unit-price labels before matching', () => {
+    const label = '0,84€/LITRO';
+    assert.deepStrictEqual(parseUnitPrice(label.padStart(256)), { measure: 'LITRO', price: 0.84 });
+    assert.strictEqual(parseUnitPrice(label.padStart(257)), undefined);
+    assert.strictEqual(parseUnitPrice('9'.repeat(100_000)), undefined);
+    assert.strictEqual(parseUnitPrice('9'.repeat(100_000) + '€/KILO'), undefined);
+    assert.strictEqual(parseUnitPrice('9'.repeat(256)), undefined);
+  });
+
+  await check('omits oversized HTML unit prices while preserving the product', () => {
+    const html = fixture('ahorramas-products.html').replace('0,84€/LITRO', '9'.repeat(100_000));
+    const products = parseSearchPage(html);
+    assert.strictEqual(products.length, 3);
+    assert.strictEqual(products[0].unit_price, undefined);
+    assert.deepStrictEqual(products[0].retail_price, { price: 0.84 });
+    assert.deepStrictEqual(products[1].unit_price, { measure: 'KILO', price: 8.95 });
+  });
+
   await check('returns an empty array for a genuine no-results page', () => {
     assert.deepStrictEqual(parseSearchPage(fixture('ahorramas-no-results.html')), []);
   });
@@ -64,6 +83,57 @@ async function main() {
       () => parseSearchPage(fixture('ahorramas-unexpected.html')),
       /unexpected search HTML/i
     );
+  });
+
+  await check('treats script and style contents as raw text', () => {
+    const html = `${fixture('ahorramas-products.html')}
+      <script type="application/ld+json">{"@type":"Product","sku":"raw-text","name":"İ <!-- </scripture> stays text","offers":{"price":"1.25","availability":"InStock"}}</ScRiPt >
+      <style>.example::before { content: "<!--"; }</StYlE>
+      <div class="product" data-pid="raw-text"></div>`;
+    const products = parseSearchPage(html);
+    assert.strictEqual(products.length, 4);
+    assert.strictEqual(products[3].name, 'İ <!-- </scripture> stays text');
+  });
+
+  await check('requires raw text blocks to close even on a no-results page', () => {
+    const noResults = fixture('ahorramas-no-results.html');
+    for (const tag of ['script', 'style']) {
+      assert.deepStrictEqual(parseSearchPage(`${noResults}<${tag}></${tag}>`), []);
+      assert.throws(() => parseSearchPage(`${noResults}<${tag}>`), /unterminated HTML/);
+    }
+  });
+
+  await check('bounds malformed-token processing in both exported parsers', () => {
+    // A separate process lets the timeout interrupt a synchronous regression.
+    const result = spawnSync(process.execPath, ['--require', 'tsx/cjs', '-e', `
+      const assert = require('node:assert');
+      const { parseSearchPage, parseProductTile } = require('./src/providers/ahorramas');
+      for (const parse of [parseSearchPage, parseProductTile]) {
+        for (const prefix of ['<a', '</a', '<!', '<!--']) {
+          assert.throws(() => parse(prefix.repeat(100000)), /unterminated HTML/);
+        }
+      }
+    `], { cwd: path.join(__dirname, '..'), timeout: 5000, encoding: 'utf8' });
+    assert.ifError(result.error);
+    assert.strictEqual(result.status, 0, result.stderr);
+  });
+
+  await check('enforces the UTF-8 HTML size limit before parsing either entrypoint', () => {
+    for (const parse of [parseSearchPage, parseProductTile]) {
+      assert.throws(() => parse('x'.repeat(AHORRAMAS_MAX_HTML_BYTES + 1)), /size limit/);
+      assert.throws(() => parse('é'.repeat(AHORRAMAS_MAX_HTML_BYTES / 2 + 1)), /size limit/);
+    }
+    const emptyPage = '<!-- ignored --> <p>sin resultados</p>';
+    assert.deepStrictEqual(parseSearchPage(emptyPage.padEnd(AHORRAMAS_MAX_HTML_BYTES)), []);
+    const products = fixture('ahorramas-products.html');
+    assert.strictEqual(parseProductTile(products).product_uid, '70865');
+  });
+
+  await check('propagates oversized retailer HTML as an error', async () => {
+    const provider = new AhorramasProvider();
+    assert.strictEqual((provider as any).http.defaults.maxContentLength, AHORRAMAS_MAX_HTML_BYTES);
+    (provider as any).http.get = async () => ({ data: 'x'.repeat(AHORRAMAS_MAX_HTML_BYTES + 1) });
+    await assert.rejects(() => provider.search('leche'), /size limit/);
   });
 
   await check('rejects an empty query before making an HTTP request', async () => {
