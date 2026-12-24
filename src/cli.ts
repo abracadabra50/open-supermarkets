@@ -35,10 +35,13 @@ if (invokedAs.startsWith('groc')) {
   );
 }
 
+// Read at runtime so the reported version always matches the published package.
+const { version } = require('../package.json') as { version: string };
+
 program
   .name(invokedAs.startsWith('groc') ? invokedAs : 'supermarket')
   .description("One command line for the world's supermarkets. Built for agents.")
-  .version('3.0.0')
+  .version(version)
   .option('-p, --provider <name>', 'Provider id (see `supermarket providers`)', 'sainsburys')
   .option('--amend', 'Allow basket changes to edit an upcoming order you are amending (Tesco)');
 

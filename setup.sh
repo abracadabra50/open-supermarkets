@@ -178,7 +178,7 @@ if SUPERMARKET_PASSWORD="$PASSWORD" npx ts-node src/cli.ts --provider "$PROVIDER
   echo ""
 else
   echo "⚠️  Login failed. You may need to login manually:"
-  echo "   groc --provider $PROVIDER login --email $EMAIL --password YOUR_PASSWORD"
+  echo "   groc --provider $PROVIDER login --email $EMAIL   (with SUPERMARKET_PASSWORD set in your environment)"
   echo ""
 fi
 

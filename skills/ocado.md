@@ -42,7 +42,10 @@ npm install
 
 ```bash
 # Option 1 — Playwright login:
-npm run groc -- --provider ocado login --email EMAIL --password PASS
+# Keep the password out of process arguments and shell history:
+export SUPERMARKET_EMAIL=you@example.com
+read -rs SUPERMARKET_PASSWORD && export SUPERMARKET_PASSWORD
+npm run groc -- --provider ocado login
 
 # Option 2 — Import cookies from a real browser (recommended, beats the WAF):
 # Log in at ocado.com, export cookies with the "Cookie Editor" extension, then:
@@ -120,7 +123,7 @@ When using the MCP server, use `provider: "ocado"` for all standard tools:
 | `grocery_book_slot` | ❌ Errors — not implemented (AWS WAF) |
 | `grocery_checkout` | ❌ Errors — not implemented (AWS WAF) |
 | `grocery_orders` | View order history |
-| `grocery_login` | Login to Ocado |
+| `grocery_login` | Explains how to log in with the CLI; MCP never accepts credentials |
 
 ---
 

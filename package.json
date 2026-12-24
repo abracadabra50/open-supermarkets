@@ -1,6 +1,6 @@
 {
   "name": "open-supermarkets",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Open-source supermarket infrastructure for humans and AI agents. One interface for live grocery search, prices, comparison, baskets and checkout across retailers and countries.",
   "type": "commonjs",
   "main": "dist/cli.js",

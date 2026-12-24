@@ -41,7 +41,10 @@ npx playwright install chromium
 
 ```bash
 # Login (opens browser, requires SMS 2FA)
-npm run groc -- --provider sainsburys login --email EMAIL --password PASS
+# Keep the password out of process arguments and shell history:
+export SUPERMARKET_EMAIL=you@example.com
+read -rs SUPERMARKET_PASSWORD && export SUPERMARKET_PASSWORD
+npm run groc -- --provider sainsburys login
 
 # Session saved to ~/.sainsburys/session.json
 ```
@@ -101,7 +104,7 @@ When using the MCP server, these tools are available with `provider: "sainsburys
 | `grocery_book_slot` | Book a delivery slot |
 | `grocery_checkout` | Checkout (dry_run default) |
 | `grocery_orders` | View order history |
-| `grocery_login` | Login to Sainsbury's |
+| `grocery_login` | Explains how to log in with the CLI; MCP never accepts credentials |
 
 ---
 

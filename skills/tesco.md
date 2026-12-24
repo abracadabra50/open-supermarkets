@@ -44,9 +44,10 @@ Tesco uses Akamai bot detection. Three options:
 
 **Option 1 - Automated login (may be blocked by Akamai):**
 ```bash
-npm run groc -- --provider tesco login --email EMAIL --password PASS
-# Omit --password to be prompted interactively
-npm run groc -- --provider tesco login --email EMAIL
+# Keep the password out of process arguments and shell history:
+export SUPERMARKET_EMAIL=you@example.com
+read -rs SUPERMARKET_PASSWORD && export SUPERMARKET_PASSWORD
+npm run groc -- --provider tesco login
 ```
 
 **Option 2 - Import session from browser (recommended):**
@@ -155,7 +156,7 @@ When using the MCP server, use `provider: "tesco"` for standard tools:
 | `grocery_book_slot` | Book a delivery slot |
 | `grocery_checkout` | Checkout (dry_run default) |
 | `grocery_orders` | View order history |
-| `grocery_login` | Login to Tesco |
+| `grocery_login` | Explains how to log in with the CLI; MCP never accepts credentials |
 | `tesco_staples` | View/update/add staples (Tesco-only) |
 
 ---

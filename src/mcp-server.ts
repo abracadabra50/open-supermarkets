@@ -29,10 +29,13 @@ import { explain } from './errors.js';
 import * as fs from 'fs';
 import * as os from 'os';
 
+// Read at runtime so the reported version always matches the published package.
+const { version } = require('../package.json') as { version: string };
+
 const server = new Server(
   {
     name: 'open-supermarkets',
-    version: '2.1.0',
+    version,
   },
   {
     capabilities: {
@@ -805,7 +808,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error('Open Supermarkets MCP Server v2.1.0 running on stdio');
+  console.error(`Open Supermarkets MCP Server v${version} running on stdio`);
   console.error(`Providers: ${PROVIDERS.map(p => p.id).join(', ')}`);
 }
 
