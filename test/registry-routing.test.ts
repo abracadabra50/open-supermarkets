@@ -89,7 +89,7 @@ async function main() {
     for (const p of PROVIDERS.filter((m) => m.auth === 'session-cookie' && m.session)) {
       assert.match(loginHint(p.id), /import-session/, p.id);
     }
-    assert.match(loginHint('sainsburys'), /supermarket --provider sainsburys login/);
+    assert.match(loginHint('sainsburys'), /SUPERMARKET_EMAIL and SUPERMARKET_PASSWORD.*supermarket --provider sainsburys login/);
     assert.match(loginHint('lidl-ie'), /No login is needed/);
   });
 

@@ -58,7 +58,7 @@ The canonical command is `supermarket`; `open-supermarkets` is an npm-friendly a
 
 Use `supermarket-api` for agents that have network access but cannot execute local commands.
 
-Keep it loopback-only unless an API token is configured.
+The HTTP listener is loopback-only. For remote access, use a TLS reverse proxy on the same host and configure an API token; see [docs/API.md](docs/API.md#http-api).
 
 ## Capabilities
 
